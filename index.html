@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>儿童乐园管理系统</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#f0f4f8;color:#333;min-height:100vh}
+.header{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:20px 30px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:22px;font-weight:600}
+.header .subtitle{font-size:13px;opacity:.85;margin-top:2px}
+.tabs{display:flex;background:#fff;border-bottom:2px solid #e8ecf1;padding:0 20px;overflow-x:auto}
+.tab{padding:14px 22px;cursor:pointer;font-size:14px;font-weight:500;color:#666;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap}
+.tab:hover{color:#667eea}
+.tab.active{color:#667eea;border-bottom-color:#667eea}
+.main{max-width:1200px;margin:20px auto;padding:0 20px}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);padding:24px;margin-bottom:20px}
+.card h2{font-size:17px;margin-bottom:16px;color:#333;display:flex;align-items:center;gap:8px}
+.card h2 .badge{background:#667eea;color:#fff;font-size:12px;padding:2px 8px;border-radius:10px;font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f7f8fc;text-align:left;padding:10px 12px;font-weight:600;color:#555;border-bottom:2px solid #e8ecf1}
+td{padding:10px 12px;border-bottom:1px solid #f0f0f0}
+tr:hover td{background:#fafbff}
+.btn{padding:7px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.btn-primary{background:#667eea;color:#fff}
+.btn-primary:hover{background:#5a6fd6}
+.btn-success{background:#10b981;color:#fff}
+.btn-success:hover{background:#059669}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-warning{background:#f59e0b;color:#fff}
+.btn-warning:hover{background:#d97706}
+.btn-sm{padding:4px 10px;font-size:12px}
+.form-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.form-group{flex:1;min-width:150px}
+.form-group label{display:block;font-size:13px;font-weight:500;color:#555;margin-bottom:4px}
+.form-group input,.form-group select{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;transition:border-color .15s}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.15)}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:20px}
+.stat-card{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px;border-radius:10px;text-align:center}
+.stat-card .num{font-size:36px;font-weight:700}
+.stat-card .label{font-size:13px;opacity:.9;margin-top:4px}
+.project-stat{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#f7f8fc;border-radius:8px;margin-bottom:8px}
+.project-stat .name{font-weight:500}
+.project-stat .count{background:#667eea;color:#fff;padding:3px 12px;border-radius:12px;font-size:13px}
+.entry-form{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.entry-form .form-group{min-width:180px}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:1000}
+.modal{background:#fff;border-radius:12px;padding:24px;width:90%;max-width:500px;max-height:80vh;overflow-y:auto}
+.modal h3{margin-bottom:16px;font-size:17px}
+.modal .form-row{margin-bottom:14px}
+.modal .btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.alert{padding:12px 16px;border-radius:8px;margin-bottom:12px;font-size:13px}
+.alert-success{background:#d1fae5;color:#065f46}
+.alert-danger{background:#fee2e2;color:#991b1b}
+.alert-warning{background:#fef3c7;color:#92400e}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:500}
+.tag-次卡{background:#dbeafe;color:#1e40af}
+.tag-月卡{background:#d1fae5;color:#065f46}
+.tag-季卡{background:#fef3c7;color:#92400e}
+.tag-年卡{background:#ede9fe;color:#5b21b6}
+.tag-滑梯{background:#dbeafe;color:#1e40af}
+.tag-攀爬{background:#d1fae5;color:#065f46}
+.tag-蹦床{background:#fef3c7;color:#92400e}
+.tag-沙池{background:#ede9fe;color:#5b21b6}
+.tag-其他{background:#f3f4f6;color:#374151}
+.expiring-card{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;margin-bottom:8px}
+.expiring-card .info{flex:1}
+.expiring-card .info .name{font-weight:600;margin-bottom:2px}
+.expiring-card .info .detail{font-size:12px;color:#92400e}
+.expiring-card .days{background:#f59e0b;color:#fff;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.empty{text-align:center;padding:40px;color:#999;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🎠 儿童乐园管理系统</h1>
+    <div class="subtitle">会员卡 & 游乐项目管理</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="members">👤 会员管理</div>
+  <div class="tab" data-tab="projects">🎯 项目管理</div>
+  <div class="tab" data-tab="entry">🚪 入场登记</div>
+  <div class="tab" data-tab="stats">📊 今日统计</div>
+  <div class="tab" data-tab="expiring">⏰ 到期提醒</div>
+</div>
+
+<div class="main">
+
+  <div id="panel-members" class="panel active">
+    <div class="card">
+      <h2>添加会员</h2>
+      <div class="form-row">
+        <div class="form-group"><label>儿童姓名</label><input id="m-name" placeholder="请输入"></div>
+        <div class="form-group"><label>家长手机</label><input id="m-phone" placeholder="请输入"></div>
+        <div class="form-group"><label>年龄</label><input id="m-age" type="number" min="1" max="14" placeholder="1-14"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>会员卡类型</label>
+          <select id="m-card-type"><option value="次卡">次卡</option><option value="月卡">月卡</option><option value="季卡">季卡</option><option value="年卡">年卡</option></select>
+        </div>
+        <div class="form-group" id="m-count-group"><label>剩余次数</label><input id="m-count" type="number" min="0" value="10"></div>
+        <div class="form-group"><label>有效期截止</label><input id="m-expiry" type="date"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addMember()">添加会员</button>
+    </div>
+    <div class="card">
+      <h2>会员列表 <span class="badge" id="member-count">0</span></h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>ID</th><th>儿童姓名</th><th>家长手机</th><th>年龄</th><th>卡类型</th><th>剩余次数</th><th>有效期</th><th>操作</th></tr></thead>
+        <tbody id="member-list"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div id="panel-projects" class="panel">
+    <div class="card">
+      <h2>添加项目</h2>
+      <div class="form-row">
+        <div class="form-group"><label>项目名称</label><input id="p-name" placeholder="请输入"></div>
+        <div class="form-group"><label>项目类型</label>
+          <select id="p-type"><option value="滑梯">滑梯</option><option value="攀爬">攀爬</option><option value="蹦床">蹦床</option><option value="沙池">沙池</option><option value="其他">其他</option></select>
+        </div>
+        <div class="form-group"><label>每次消耗次数</label><input id="p-cost" type="number" min="1" value="1"></div>
+        <div class="form-group"><label>适龄范围</label><input id="p-age-range" placeholder="如: 3-10岁"></div>
+      </div>
+      <button class="btn btn-primary" onclick="addProject()">添加项目</button>
+    </div>
+    <div class="card">
+      <h2>项目列表 <span class="badge" id="project-count">0</span></h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>ID</th><th>项目名</th><th>类型</th><th>消耗次数</th><th>适龄范围</th><th>操作</th></tr></thead>
+        <tbody id="project-list"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div id="panel-entry" class="panel">
+    <div class="card">
+      <h2>入场登记</h2>
+      <div id="entry-msg"></div>
+      <div class="entry-form">
+        <div class="form-group"><label>选择会员</label><select id="e-member"><option value="">-- 请选择 --</option></select></div>
+        <div class="form-group"><label>选择项目</label><select id="e-project"><option value="">-- 请选择 --</option></select></div>
+        <button class="btn btn-success" onclick="submitEntry()" style="height:36px;align-self:flex-end">确认入场</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>今日入场记录</h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>时间</th><th>会员</th><th>项目</th></tr></thead>
+        <tbody id="entry-list"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div id="panel-stats" class="panel">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="num" id="stat-total">0</div><div class="label">今日入场总人次</div></div>
+    </div>
+    <div class="card">
+      <h2>各项目使用次数</h2>
+      <div id="stat-projects"></div>
+    </div>
+  </div>
+
+  <div id="panel-expiring" class="panel">
+    <div class="card">
+      <h2>7天内到期会员 <span class="badge" id="expiring-count">0</span></h2>
+      <div id="expiring-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="modal-container"></div>
+
+<script>
+var API = '';
+
+function $(id){ return document.getElementById(id) }
+
+function api(method, path, body){
+  var opts = {method:method, headers:{'Content-Type':'application/json'}};
+  if(body) opts.body = JSON.stringify(body);
+  return fetch(API+path, opts).then(function(r){
+    return r.json().then(function(d){
+      if(!r.ok) throw new Error(d.error||'请求失败');
+      return d;
+    });
+  });
+}
+
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click', function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});
+    document.querySelectorAll('.panel').forEach(function(x){x.classList.remove('active')});
+    t.classList.add('active');
+    $('panel-'+t.dataset.tab).classList.add('active');
+    loadTab(t.dataset.tab);
+  });
+});
+
+$('m-card-type').addEventListener('change', function(){
+  $('m-count-group').style.display = this.value==='次卡'?'':'none';
+});
+
+function setDefaultExpiry(){
+  var d = new Date();
+  d.setMonth(d.getMonth()+1);
+  $('m-expiry').value = d.toISOString().slice(0,10);
+}
+setDefaultExpiry();
+
+function loadTab(tab){
+  switch(tab){
+    case 'members': loadMembers(); break;
+    case 'projects': loadProjects(); break;
+    case 'entry': loadEntryOptions(); loadTodayEntries(); break;
+    case 'stats': loadStats(); break;
+    case 'expiring': loadExpiring(); break;
+  }
+}
+
+function esc(s){ var d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function loadMembers(){
+  api('GET','/api/members').then(function(list){
+    $('member-count').textContent = list.length;
+    var html = '';
+    if(!list.length){
+      html = '<tr><td colspan="8" class="empty">暂无会员</td></tr>';
+    } else {
+      list.forEach(function(m){
+        html += '<tr>'
+          +'<td>'+m.id+'</td>'
+          +'<td>'+esc(m.child_name)+'</td>'
+          +'<td>'+esc(m.parent_phone)+'</td>'
+          +'<td>'+m.age+'</td>'
+          +'<td><span class="tag tag-'+m.card_type+'">'+m.card_type+'</span></td>'
+          +'<td>'+(m.card_type==='次卡'?m.remaining:'-')+'</td>'
+          +'<td>'+m.expiry_date+'</td>'
+          +'<td>'
+            +'<button class="btn btn-warning btn-sm" onclick="editMember('+m.id+')">编辑</button> '
+            +'<button class="btn btn-danger btn-sm" onclick="delMember('+m.id+')">删除</button>'
+          +'</td>'
+          +'</tr>';
+      });
+    }
+    $('member-list').innerHTML = html;
+  }).catch(function(e){ alert(e.message) });
+}
+
+function addMember(){
+  var data = {
+    child_name: $('m-name').value.trim(),
+    parent_phone: $('m-phone').value.trim(),
+    age: parseInt($('m-age').value)||0,
+    card_type: $('m-card-type').value,
+    remaining: parseInt($('m-count').value)||0,
+    expiry_date: $('m-expiry').value
+  };
+  api('POST','/api/members',data).then(function(){
+    $('m-name').value=''; $('m-phone').value=''; $('m-age').value=''; $('m-count').value='10';
+    setDefaultExpiry();
+    loadMembers();
+  }).catch(function(e){ alert(e.message) });
+}
+
+function delMember(id){
+  if(!confirm('确定删除该会员?')) return;
+  api('DELETE','/api/members/'+id).then(function(){ loadMembers() }).catch(function(e){ alert(e.message) });
+}
+
+function editMember(id){
+  api('GET','/api/members/'+id).then(function(m){
+    var html = '<div class="modal-overlay" onclick="if(event.target===this)this.remove()">'
+      +'<div class="modal"><h3>编辑会员</h3>'
+      +'<div class="form-row"><div class="form-group"><label>儿童姓名</label><input id="em-name" value="'+esc(m.child_name)+'"></div>'
+      +'<div class="form-group"><label>家长手机</label><input id="em-phone" value="'+esc(m.parent_phone)+'"></div></div>'
+      +'<div class="form-row"><div class="form-group"><label>年龄</label><input id="em-age" type="number" value="'+m.age+'"></div>'
+      +'<div class="form-group"><label>卡类型</label><select id="em-card-type">'
+        +'<option value="次卡"'+(m.card_type==='次卡'?' selected':'')+'>次卡</option>'
+        +'<option value="月卡"'+(m.card_type==='月卡'?' selected':'')+'>月卡</option>'
+        +'<option value="季卡"'+(m.card_type==='季卡'?' selected':'')+'>季卡</option>'
+        +'<option value="年卡"'+(m.card_type==='年卡'?' selected':'')+'>年卡</option>'
+      +'</select></div></div>'
+      +'<div class="form-row"><div class="form-group"><label>剩余次数</label><input id="em-count" type="number" value="'+m.remaining+'"></div>'
+      +'<div class="form-group"><label>有效期</label><input id="em-expiry" type="date" value="'+m.expiry_date+'"></div></div>'
+      +'<div class="btn-row"><button class="btn" onclick="this.closest(\'.modal-overlay\').remove()">取消</button>'
+      +'<button class="btn btn-primary" onclick="saveMember('+m.id+')">保存</button></div>'
+      +'</div></div>';
+    $('modal-container').innerHTML = html;
+  }).catch(function(e){ alert(e.message) });
+}
+
+function saveMember(id){
+  var data = {
+    child_name: $('em-name').value.trim(),
+    parent_phone: $('em-phone').value.trim(),
+    age: parseInt($('em-age').value)||0,
+    card_type: $('em-card-type').value,
+    remaining: parseInt($('em-count').value)||0,
+    expiry_date: $('em-expiry').value
+  };
+  api('PUT','/api/members/'+id,data).then(function(){
+    document.querySelector('.modal-overlay').remove();
+    loadMembers();
+  }).catch(function(e){ alert(e.message) });
+}
+
+function loadProjects(){
+  api('GET','/api/projects').then(function(list){
+    $('project-count').textContent = list.length;
+    var html = '';
+    if(!list.length){
+      html = '<tr><td colspan="6" class="empty">暂无项目</td></tr>';
+    } else {
+      list.forEach(function(p){
+        html += '<tr>'
+          +'<td>'+p.id+'</td>'
+          +'<td>'+esc(p.name)+'</td>'
+          +'<td><span class="tag tag-'+p.type+'">'+p.type+'</span></td>'
+          +'<td>'+p.cost_count+'</td>'
+          +'<td>'+esc(p.age_range)+'</td>'
+          +'<td>'
+            +'<button class="btn btn-warning btn-sm" onclick="editProject('+p.id+')">编辑</button> '
+            +'<button class="btn btn-danger btn-sm" onclick="delProject('+p.id+')">删除</button>'
+          +'</td>'
+          +'</tr>';
+      });
+    }
+    $('project-list').innerHTML = html;
+  }).catch(function(e){ alert(e.message) });
+}
+
+function addProject(){
+  var data = {
+    name: $('p-name').value.trim(),
+    type: $('p-type').value,
+    cost_count: parseInt($('p-cost').value)||1,
+    age_range: $('p-age-range').value.trim()
+  };
+  api('POST','/api/projects',data).then(function(){
+    $('p-name').value=''; $('p-cost').value='1'; $('p-age-range').value='';
+    loadProjects();
+  }).catch(function(e){ alert(e.message) });
+}
+
+function delProject(id){
+  if(!confirm('确定删除该项目?')) return;
+  api('DELETE','/api/projects/'+id).then(function(){ loadProjects() }).catch(function(e){ alert(e.message) });
+}
+
+function editProject(id){
+  api('GET','/api/projects/'+id).then(function(p){
+    var html = '<div class="modal-overlay" onclick="if(event.target===this)this.remove()">'
+      +'<div class="modal"><h3>编辑项目</h3>'
+      +'<div class="form-row"><div class="form-group"><label>项目名称</label><input id="ep-name" value="'+esc(p.name)+'"></div>'
+      +'<div class="form-group"><label>项目类型</label><select id="ep-type">'
+        +'<option value="滑梯"'+(p.type==='滑梯'?' selected':'')+'>滑梯</option>'
+        +'<option value="攀爬"'+(p.type==='攀爬'?' selected':'')+'>攀爬</option>'
+        +'<option value="蹦床"'+(p.type==='蹦床'?' selected':'')+'>蹦床</option>'
+        +'<option value="沙池"'+(p.type==='沙池'?' selected':'')+'>沙池</option>'
+        +'<option value="其他"'+(p.type==='其他'?' selected':'')+'>其他</option>'
+      +'</select></div></div>'
+      +'<div class="form-row"><div class="form-group"><label>消耗次数</label><input id="ep-cost" type="number" value="'+p.cost_count+'"></div>'
+      +'<div class="form-group"><label>适龄范围</label><input id="ep-age" value="'+esc(p.age_range)+'"></div></div>'
+      +'<div class="btn-row"><button class="btn" onclick="this.closest(\'.modal-overlay\').remove()">取消</button>'
+      +'<button class="btn btn-primary" onclick="saveProject('+p.id+')">保存</button></div>'
+      +'</div></div>';
+    $('modal-container').innerHTML = html;
+  }).catch(function(e){ alert(e.message) });
+}
+
+function saveProject(id){
+  var data = {
+    name: $('ep-name').value.trim(),
+    type: $('ep-type').value,
+    cost_count: parseInt($('ep-cost').value)||1,
+    age_range: $('ep-age').value.trim()
+  };
+  api('PUT','/api/projects/'+id,data).then(function(){
+    document.querySelector('.modal-overlay').remove();
+    loadProjects();
+  }).catch(function(e){ alert(e.message) });
+}
+
+function loadEntryOptions(){
+  api('GET','/api/members').then(function(list){
+    var html = '<option value="">-- 请选择会员 --</option>';
+    list.forEach(function(m){
+      var info = m.card_type==='次卡' ? '(次卡 剩余'+m.remaining+'次)' : '('+m.card_type+' 到'+m.expiry_date+')';
+      html += '<option value="'+m.id+'">'+esc(m.child_name)+' '+info+'</option>';
+    });
+    $('e-member').innerHTML = html;
+  });
+  api('GET','/api/projects').then(function(list){
+    var html = '<option value="">-- 请选择项目 --</option>';
+    list.forEach(function(p){
+      html += '<option value="'+p.id+'">'+esc(p.name)+' ('+p.type+' 消耗'+p.cost_count+'次)</option>';
+    });
+    $('e-project').innerHTML = html;
+  });
+}
+
+function submitEntry(){
+  var mid = $('e-member').value;
+  var pid = $('e-project').value;
+  if(!mid||!pid){ showEntryMsg('请选择会员和项目','danger'); return; }
+  api('POST','/api/entry',{member_id:parseInt(mid),project_id:parseInt(pid)}).then(function(d){
+    showEntryMsg(d.message,'success');
+    loadEntryOptions();
+    loadTodayEntries();
+  }).catch(function(e){
+    showEntryMsg('入场失败: '+e.message,'danger');
+  });
+}
+
+function showEntryMsg(msg,type){
+  $('entry-msg').innerHTML = '<div class="alert alert-'+type+'">'+esc(msg)+'</div>';
+  setTimeout(function(){ $('entry-msg').innerHTML=''; },5000);
+}
+
+function loadTodayEntries(){
+  api('GET','/api/today/entries').then(function(list){
+    var html = '';
+    if(!list.length){
+      html = '<tr><td colspan="3" class="empty">今日暂无入场记录</td></tr>';
+    } else {
+      list.forEach(function(r){
+        html += '<tr><td>'+r.entry_time+'</td><td>'+esc(r.member_name)+'</td><td>'+esc(r.project_name)+'</td></tr>';
+      });
+    }
+    $('entry-list').innerHTML = html;
+  });
+}
+
+function loadStats(){
+  api('GET','/api/today/stats').then(function(s){
+    $('stat-total').textContent = s.total_entries;
+    var html = '';
+    if(!s.project_stats||!s.project_stats.length){
+      html = '<div class="empty">今日暂无数据</div>';
+    } else {
+      s.project_stats.forEach(function(p){
+        html += '<div class="project-stat"><span class="name">'+esc(p.project_name)+'</span><span class="count">'+p.count+' 次</span></div>';
+      });
+    }
+    $('stat-projects').innerHTML = html;
+  });
+}
+
+function loadExpiring(){
+  api('GET','/api/expiring').then(function(list){
+    $('expiring-count').textContent = list.length;
+    var html = '';
+    if(!list.length){
+      html = '<div class="empty">暂无即将到期的会员 🎉</div>';
+    } else {
+      var today = new Date().toISOString().slice(0,10);
+      list.forEach(function(m){
+        var diff = Math.ceil((new Date(m.expiry_date)-new Date(today))/(1000*60*60*24));
+        html += '<div class="expiring-card">'
+          +'<div class="info"><div class="name">'+esc(m.child_name)+'</div>'
+          +'<div class="detail">'+m.card_type+(m.card_type==='次卡'?' 剩余'+m.remaining+'次':'')+' · 到期: '+m.expiry_date+'</div></div>'
+          +'<div class="days">'+diff+'天后到期</div>'
+          +'</div>';
+      });
+    }
+    $('expiring-list').innerHTML = html;
+  });
+}
+
+loadMembers();
+</script>
+</body>
+</html>
